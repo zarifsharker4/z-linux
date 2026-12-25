@@ -37,6 +37,9 @@ export function normalize(input: string): string | null {
   }
 }
 
+const ZOOM_KEY = 'zlinux.opencode.zoom.v1';
+const FALLBACK_KEY = 'zlinux.opencode.fallback.v1';
+
 const DESKTOP_W = 1440;
 const DESKTOP_H = 900;
 
@@ -44,7 +47,8 @@ const DESKTOP_H = 900;
  * The OpenCode Web UI from a real 64-bit Linux machine (GitHub Codespaces or a tunnel),
  * drawn as a desktop window. On a phone the window is scaled down, so the layout stays wide.
  */
-export function Remote({ onClose }: { onClose?: () => void }) {
+export function Remote({ onFallback }: { onFallback?: () => void }) {
+  const [fellBack, setFellBack] = useState<boolean>(() => localStorage.getItem(FALLBACK_KEY) === '1');
   const [saved, setSaved] = useState<string | null>(() => loadTarget()?.url ?? null);
   const [draft, setDraft] = useState('');
   const [url, setUrl] = useState<string | null>(() => loadTarget()?.url ?? null);
@@ -54,9 +58,16 @@ export function Remote({ onClose }: { onClose?: () => void }) {
   const [nonce, setNonce] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState(0.3);
-  const [zoom, setZoom] = useState(0);
-  const [fitMode, setFitMode] = useState(true);
+  const [zoom, setZoom] = useState(() => Number(localStorage.getItem(ZOOM_KEY)) || 0);
+  const [fitMode, setFitMode] = useState(() => !Number(localStorage.getItem(ZOOM_KEY)));
   const scale = fitMode ? fit : zoom || 1;
+
+  const setZoomAndRemember = (next: number) => {
+    const clean = Math.round(next * 100) / 100;
+    setZoom(clean);
+    setFitMode(false);
+    localStorage.setItem(ZOOM_KEY, String(clean));
+  };
 
   useEffect(() => {
     const el = wrap.current;
@@ -98,6 +109,40 @@ export function Remote({ onClose }: { onClose?: () => void }) {
     setUrl(null);
     setLoaded(false);
   };
+
+  // The user asked to work in the phone Linux instead of the cloud machine.
+  if (fellBack) {
+    return (
+      <div className="page">
+        <h2>OpenCode</h2>
+        <div className="card">
+          <p style={{ marginTop: 0 }}>
+            You chose to keep working in the Linux phone app. That machine is on your device and needs no cloud.
+          </p>
+          <div className="row">
+            <button
+              className="primary"
+              onClick={() => {
+                localStorage.removeItem(FALLBACK_KEY);
+                setFellBack(false);
+                if (onFallback) onFallback();
+              }}
+            >
+              Open the Linux terminal
+            </button>
+            <button
+              onClick={() => {
+                localStorage.removeItem(FALLBACK_KEY);
+                setFellBack(false);
+              }}
+            >
+              Try the cloud again
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!url) {
     return (
@@ -161,27 +206,24 @@ export function Remote({ onClose }: { onClose?: () => void }) {
         <button
           className="ghost"
           title="Zoom out"
-          onClick={() => {
-            setZoom((z) => Math.max(fit, (fitMode ? fit : z) - 0.15));
-            setFitMode(false);
-          }}
+          onClick={() => setZoomAndRemember(Math.max(fit, scale - 0.15))}
         >
           −
         </button>
         <button
           className="ghost"
           title="Fit width"
-          onClick={() => setFitMode(true)}
+          onClick={() => {
+            setFitMode(true);
+            localStorage.removeItem(ZOOM_KEY);
+          }}
         >
           {Math.round(scale * 100)}%
         </button>
         <button
           className="ghost"
           title="Zoom in"
-          onClick={() => {
-            setZoom((z) => Math.min(1.6, (fitMode ? fit : z) + 0.15));
-            setFitMode(false);
-          }}
+          onClick={() => setZoomAndRemember(Math.min(1.6, scale + 0.15))}
         >
           +
         </button>
@@ -191,11 +233,6 @@ export function Remote({ onClose }: { onClose?: () => void }) {
         <button className="ghost" onClick={disconnect} title="Disconnect">
           ✕
         </button>
-        {onClose && (
-          <button className="ghost" onClick={onClose} title="Close window">
-            ▁
-          </button>
-        )}
       </div>
 
       <div className={'remote-screen' + (scale > fit + 0.01 ? ' zoomed' : '')} ref={wrap}>
@@ -218,16 +255,24 @@ export function Remote({ onClose }: { onClose?: () => void }) {
         />
         {!loaded && (
           <div className="remote-note">
-            <div>Connecting to the OpenCode server…</div>
+            <div>Connecting to the cloud machine…</div>
             {slow && (
               <>
-                <div className="hint" style={{ marginTop: 8 }}>
-                  No answer yet. The Codespace may be asleep, or the address is wrong.
+                <div className="hint" style={{ marginTop: 8, maxWidth: 420 }}>
+                  The cloud machine is not answering. The Codespace may be asleep, the address may be wrong, or the
+                  monthly free hours may be used up. You can work in the Linux on your phone instead.
                 </div>
-                <div className="row" style={{ marginTop: 10, justifyContent: 'center' }}>
-                  <button className="primary" onClick={() => setNonce((n) => n + 1)}>
-                    Retry
+                <div className="row" style={{ marginTop: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      localStorage.setItem(FALLBACK_KEY, '1');
+                      setFellBack(true);
+                    }}
+                  >
+                    Use the Linux on this phone
                   </button>
+                  <button onClick={() => setNonce((n) => n + 1)}>Retry the cloud</button>
                   <button onClick={disconnect}>Change address</button>
                 </div>
               </>
