@@ -27,7 +27,7 @@ const TABS: { id: View; label: string; icon: string }[] = [
 ];
 
 export default function App() {
-  const [view, setView] = useState<View>('term');
+  const [view, setView] = useState<View>('home');
   const [status, setStatus] = useState<VmStatus>('idle');
   const [detail, setDetail] = useState('');
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
@@ -42,8 +42,14 @@ export default function App() {
     if (d) setDetail(d);
   }, []);
 
-  // Boot the real Linux machine once, on first paint.
+  // The Linux image is big (49 MB). Start the machine only when a tab needs it.
+  const [wantMachine, setWantMachine] = useState(false);
   useEffect(() => {
+    if (view === 'term' || view === 'screen') setWantMachine(true);
+  }, [view]);
+
+  useEffect(() => {
+    if (!wantMachine) return;
     if (machineRef.current) return;
     const machine = new Machine({
       status: (s, d) => {
@@ -68,7 +74,7 @@ export default function App() {
       machineRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [wantMachine]);
 
   // Device probe for the model picker.
   useEffect(() => {
@@ -192,7 +198,7 @@ export default function App() {
         )}
         {view === 'editor' && <Editor file={editing} onSaved={(f) => setEditing(f)} />}
         {view === 'video' && <Video onSendToLinux={sendToLinux} />}
-        {view === 'opencode' && <Remote />}
+        {view === 'opencode' && <Remote onFallback={() => setView('term')} />}
         {view === 'model' && (
           <ModelApp device={device} recommended={recommended} settings={settings} onSettings={setSettings} />
         )}
@@ -225,7 +231,17 @@ export default function App() {
         )}
       </main>
 
-      <nav className="tabbar" aria-label="Apps">
+      <nav
+        className="tabbar"
+        aria-label="Apps"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const i = TABS.findIndex((t) => t.id === view);
+          const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+          e.preventDefault();
+          setView(next.id);
+        }}
+      >
         {TABS.map((t) => (
           <button
             key={t.id}
