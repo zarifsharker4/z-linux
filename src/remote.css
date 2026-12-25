@@ -1,0 +1,78 @@
+/* OpenCode remote window: a desktop screen inside the app. */
+.remote-window {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #05080b;
+}
+
+.remote-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--panel-2);
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+
+.remote-title .dots {
+  display: inline-flex;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.remote-title .dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #33414f;
+  display: inline-block;
+}
+
+.remote-addr {
+  font-size: 11px;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.remote-title .ghost {
+  padding: 4px 9px;
+  min-width: 34px;
+  min-height: 30px;
+  flex: 0 0 auto;
+}
+
+.remote-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #0b0f14;
+}
+
+.remote-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(5, 8, 11, 0.92);
+  color: var(--text);
+}
+
+/* Seven tabs on a big screen. */
+@media (min-width: 900px) {
+  .tabbar {
+    grid-template-columns: repeat(7, 150px);
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "Z Linux + OpenCode 2.6.7",
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "postCreateCommand": "bash scripts/codespace-setup.sh",
+  "postStartCommand": "bash scripts/codespace-setup.sh",
+  "forwardPorts": [4096],
+  "portsAttributes": {
+    "4096": {
+      "label": "OpenCode",
+      "onAutoForward": "notify",
+      "visibility": "public"
+    }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" }
+}
