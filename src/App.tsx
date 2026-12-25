@@ -8,12 +8,13 @@ import { Editor } from './apps/Editor';
 import { Video } from './apps/Video';
 import { ModelApp } from './apps/Model';
 import { SettingsApp } from './apps/Settings';
+import { Remote } from './apps/Remote';
 import type { Settings } from './lib/device';
 import { loadSettings, saveSettings, detectDevice, pickModel, type DeviceInfo } from './lib/device';
 import { saveFile, type ZFile } from './lib/store';
 import { readState, writeState, clearState } from './lib/state';
 
-export type View = 'home' | 'term' | 'screen' | 'files' | 'editor' | 'video' | 'model' | 'settings';
+export type View = 'home' | 'term' | 'screen' | 'files' | 'editor' | 'video' | 'opencode' | 'model' | 'settings';
 
 const TABS: { id: View; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: '▦' },
@@ -21,6 +22,7 @@ const TABS: { id: View; label: string; icon: string }[] = [
   { id: 'screen', label: 'Screen', icon: '▭' },
   { id: 'files', label: 'Files', icon: '▤' },
   { id: 'video', label: 'Video', icon: '▶' },
+  { id: 'opencode', label: 'OpenCode', icon: '⌘' },
   { id: 'model', label: 'Model', icon: '◈' },
 ];
 
@@ -190,6 +192,7 @@ export default function App() {
         )}
         {view === 'editor' && <Editor file={editing} onSaved={(f) => setEditing(f)} />}
         {view === 'video' && <Video onSendToLinux={sendToLinux} />}
+        {view === 'opencode' && <Remote />}
         {view === 'model' && (
           <ModelApp device={device} recommended={recommended} settings={settings} onSettings={setSettings} />
         )}
