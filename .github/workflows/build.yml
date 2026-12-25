@@ -36,9 +36,12 @@ jobs:
           path: dist
 
   pages:
-    name: Deploy live site
+    name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
     needs: web
+    # Pages must be enabled once by the repo owner (Settings -> Pages -> GitHub Actions).
+    # Until then this job reports and does not block the release.
+    continue-on-error: true
     permissions:
       pages: write
       id-token: write
@@ -50,9 +53,11 @@ jobs:
         with:
           name: z-linux-dist
           path: dist
+      - name: Try to create the Pages site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages" -f build_type=workflow --silent || true
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -71,7 +76,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
       - uses: android-actions/setup-android@v3
       - name: Android SDK packages
         run: |
