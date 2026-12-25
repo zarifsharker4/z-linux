@@ -1,1 +1,4 @@
-__ICONSVG__
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0b0f14"/>
+  <path d="M148 150h216v44L196 328h168v44H148v-44l168-134H148z" fill="#35d38a"/>
+</svg>

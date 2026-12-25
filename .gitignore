@@ -1,1 +1,18 @@
-__GITIGNORE__
+node_modules/
+dist/
+dist-ssr/
+.DS_Store
+*.local
+.vite/
+
+# Binary machine assets: fetched by scripts/setup-assets.cjs on install
+public/os/
+public/v86/
+public/icon-192.png
+public/icon-512.png
+
+# Generated Android project (created in CI with `npx cap add android`)
+android/
+.tmp/
+screenshots/
+*.log
