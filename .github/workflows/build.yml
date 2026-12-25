@@ -1,4 +1,4 @@
-name: Build Z Linux (web + APK)
+name: Build Z Linux web app
 
 on:
   push:
@@ -28,11 +28,11 @@ jobs:
         run: cd dist && zip -qr ../z-linux-web.zip . && cd ..
       - uses: actions/upload-artifact@v4
         with:
-          name: z-linux-web
+          name: web-zip
           path: z-linux-web.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: z-linux-dist
+          name: web-dist
           path: dist
 
   pages:
@@ -48,7 +48,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: z-linux-dist
+          name: web-dist
           path: dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -57,82 +57,24 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v4
 
-  android:
-    name: Build Android APK
-    runs-on: ubuntu-latest
-    needs: web
-    continue-on-error: true
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-      LOG: /tmp/apk.log
-    steps:
-      - uses: actions/checkout@v4
-      - name: Prepare log and tools
-        run: |
-          echo "== java: $(java -version 2>&1 | head -1)" > $LOG
-          echo "== sdk: $ANDROID_HOME" >> $LOG
-          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Install web dependencies
-        run: npm install --no-audit --no-fund >> $LOG 2>&1
-      - name: Build web app
-        run: npm run build >> $LOG 2>&1
-      - name: Create Android project and sync
-        run: |
-          npx cap add android >> $LOG 2>&1
-          npx cap sync android >> $LOG 2>&1
-          node scripts/patch-android.cjs >> $LOG 2>&1
-      - name: Build debug APK
-        working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace >> $LOG 2>&1
-      - name: Save the build log in the repo
-        if: always()
-        run: |
-          tail -c 40000 $LOG > apk-build.log || true
-          git config user.name "z-linux ci"
-          git config user.email "ci@z-linux.local"
-          git add -f apk-build.log
-          git commit -m "ci: android build log" || true
-          git push || true
-      - name: Collect APK
-        run: |
-          mkdir -p out
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/z-linux.apk
-          ls -l out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: z-linux-apk
-          path: out/z-linux.apk
-
   release:
-    name: Publish release files
+    name: Publish web release
     runs-on: ubuntu-latest
-    needs: [web, android]
+    needs: [web]
     if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
     steps:
-      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: z-linux-web
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: z-linux-apk
+          name: web-zip
       - name: Make tag
         id: tag
-        run: echo "name=build-$(date -u +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
-      - name: Create release with the web build (and the APK when it exists)
+        run: echo "name=web-$(date -u +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
+      - name: Create the release with the web build
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.name }}
         run: |
-          NOTES="Z Linux automatic build. Download z-linux-web.zip, or open the live site."
-          FILES="z-linux-web.zip"
-          if [ -f z-linux.apk ]; then FILES="$FILES z-linux.apk"; NOTES="$NOTES z-linux.apk is the Android APK."; fi
-          gh release create "$TAG" --repo "${{ github.repository }}" --title "Z Linux $TAG" --notes "$NOTES" $FILES
+          gh release create "$TAG" --repo "${{ github.repository }}" \
+            --title "Z Linux $TAG" \
+            --notes "Z Linux web app. Download z-linux-web.zip, or open the live site. The OpenCode cloud needs a GitHub sign-in inside the app." \
+            z-linux-web.zip
