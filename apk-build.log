@@ -36,42 +36,42 @@ rendering chunks...
 computing gzip size...
 [2mdist/[22m[32mmanifest.webmanifest                        [39m[1m[2m    0.57 kB[22m[1m[22m
 [2mdist/[22m[32mindex.html                                  [39m[1m[2m    1.07 kB[22m[1m[22m[2m │ gzip:     0.50 kB[22m
-[2mdist/[22m[2massets/[22m[35mindex-BRTbAaPb.css                   [39m[1m[2m   11.50 kB[22m[1m[22m[2m │ gzip:     3.11 kB[22m
+[2mdist/[22m[2massets/[22m[35mindex-CtIqOiG3.css                   [39m[1m[2m   11.69 kB[22m[1m[22m[2m │ gzip:     3.15 kB[22m
 [2mdist/[22m[2massets/[22m[36m__vite-browser-external-BIHI7g3E.js  [39m[1m[2m    0.03 kB[22m[1m[22m[2m │ gzip:     0.05 kB[22m
-[2mdist/[22m[2massets/[22m[36mvirtual_pwa-register-D2WeHhlR.js     [39m[1m[2m    0.77 kB[22m[1m[22m[2m │ gzip:     0.47 kB[22m
+[2mdist/[22m[2massets/[22m[36mvirtual_pwa-register-CWG4dKrO.js     [39m[1m[2m    0.77 kB[22m[1m[22m[2m │ gzip:     0.47 kB[22m
 [2mdist/[22m[2massets/[22m[36mworkbox-window.prod.es5-BBnX5xw4.js  [39m[1m[2m    5.75 kB[22m[1m[22m[2m │ gzip:     2.36 kB[22m
-[2mdist/[22m[2massets/[22m[36mindex-BRBHWxIM.js                    [39m[1m[2m  956.20 kB[22m[1m[22m[2m │ gzip:   260.66 kB[22m
+[2mdist/[22m[2massets/[22m[36mindex-C1pkGaEj.js                    [39m[1m[2m  956.65 kB[22m[1m[22m[2m │ gzip:   260.77 kB[22m
 [2mdist/[22m[2massets/[22m[36mlib-Kbdt6QWh.js                      [39m[1m[33m6,157.54 kB[39m[22m[2m │ gzip: 2,174.98 kB[22m
 [33m
 (!) Some chunks are larger than 4000 kB after minification. Consider:
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
-[32m✓ built in 3.65s[39m
+[32m✓ built in 3.82s[39m
 
 [36mPWA v1.3.0[39m
 mode      [35mgenerateSW[39m
-precache  [32m15 entries[39m [2m(8904.26 KiB)[22m
+precache  [32m15 entries[39m [2m(8904.88 KiB)[22m
 files generated
   [2mdist/sw.js[22m
   [2mdist/workbox-dcde9eb3.js[22m
-✔ Adding native android project in android in 34.32ms
-✔ add in 34.85ms
-✔ Copying web assets from dist to android/app/src/main/assets/public in 30.36ms
-✔ Creating capacitor.config.json in android/app/src/main/assets in 343.28μs
-✔ copy android in 40.77ms
-✔ Updating Android plugins in 2.21ms
-✔ update android in 15.84ms
-✔ Syncing Gradle in 200.25μs
+✔ Adding native android project in android in 33.89ms
+✔ add in 34.44ms
+✔ Copying web assets from dist to android/app/src/main/assets/public in 39.10ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 382.50μs
+✔ copy android in 49.28ms
+✔ Updating Android plugins in 2.19ms
+✔ update android in 16.57ms
+✔ Syncing Gradle in 166.23μs
 [success] android platform added!
 Follow the Developer Workflow guide to get building:
 https://capacitorjs.com/docs/basics/workflow
-✔ Copying web assets from dist to android/app/src/main/assets/public in 35.77ms
-✔ Creating capacitor.config.json in android/app/src/main/assets in 632.62μs
-✔ copy android in 50.55ms
-✔ Updating Android plugins in 2.26ms
-✔ update android in 25.10ms
-[info] Sync finished in 0.088s
+✔ Copying web assets from dist to android/app/src/main/assets/public in 42.35ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 550.13μs
+✔ copy android in 56.99ms
+✔ Updating Android plugins in 2.32ms
+✔ update android in 25.55ms
+[info] Sync finished in 0.094s
 [android] wrote ZKeepAliveService.java
 [android] wrote MainActivity.java
 [android] manifest patched
@@ -120,13 +120,13 @@ Warning: SDK processing. This version only understands SDK XML versions up to 3 
 > Task :app:generateDebugResources
 > Task :app:packageDebugResources
 > Task :app:createDebugCompatibleScreenManifests
-> Task :app:mergeDebugResources
 > Task :app:extractDeepLinksDebug
 > Task :capacitor-android:extractDeepLinksDebug
+> Task :app:mergeDebugResources
 > Task :capacitor-cordova-android-plugins:extractDeepLinksDebug
 > Task :app:parseDebugLocalResources
-> Task :capacitor-cordova-android-plugins:processDebugManifest
 > Task :capacitor-android:processDebugManifest
+> Task :capacitor-cordova-android-plugins:processDebugManifest
 > Task :capacitor-android:compileDebugLibraryResources
 > Task :app:processDebugMainManifest
 > Task :app:processDebugManifest
@@ -139,9 +139,9 @@ Warning: SDK processing. This version only understands SDK XML versions up to 3 
 > Task :app:mergeDebugShaders
 > Task :app:compileDebugShaders NO-SOURCE
 > Task :app:generateDebugAssets UP-TO-DATE
-> Task :capacitor-android:generateDebugRFile
-> Task :capacitor-cordova-android-plugins:generateDebugRFile
 > Task :capacitor-android:mergeDebugShaders
+> Task :capacitor-cordova-android-plugins:generateDebugRFile
+> Task :capacitor-android:generateDebugRFile
 > Task :app:processDebugResources
 
 > Task :capacitor-android:compileDebugJavaWithJavac
@@ -149,43 +149,43 @@ Note: Some input files use unchecked or unsafe operations.
 Note: Recompile with -Xlint:unchecked for details.
 
 > Task :capacitor-cordova-android-plugins:compileDebugJavaWithJavac NO-SOURCE
+> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
 > Task :capacitor-android:compileDebugShaders NO-SOURCE
 > Task :capacitor-android:generateDebugAssets UP-TO-DATE
-> Task :capacitor-cordova-android-plugins:bundleLibCompileToJarDebug
-> Task :capacitor-android:bundleLibCompileToJarDebug
 > Task :capacitor-android:packageDebugAssets
+> Task :capacitor-cordova-android-plugins:mergeDebugShaders
+> Task :capacitor-android:bundleLibCompileToJarDebug
+> Task :capacitor-cordova-android-plugins:compileDebugShaders NO-SOURCE
 
 > Task :app:compileDebugJavaWithJavac
 Note: /home/runner/work/z-linux/z-linux/android/app/src/main/java/app/zlinux/browser/ZKeepAliveService.java uses or overrides a deprecated API.
 Note: Recompile with -Xlint:deprecation for details.
 
-> Task :capacitor-cordova-android-plugins:mergeDebugShaders
-> Task :capacitor-cordova-android-plugins:compileDebugShaders NO-SOURCE
 > Task :capacitor-cordova-android-plugins:generateDebugAssets UP-TO-DATE
 > Task :capacitor-cordova-android-plugins:packageDebugAssets
 > Task :app:mergeDebugAssets
-> Task :capacitor-android:bundleLibRuntimeToJarDebug
 > Task :capacitor-cordova-android-plugins:bundleLibRuntimeToJarDebug
+> Task :capacitor-android:bundleLibRuntimeToJarDebug
 > Task :app:desugarDebugFileDependencies
-> Task :app:compressDebugAssets
 > Task :app:dexBuilderDebug
 > Task :app:processDebugJavaRes NO-SOURCE
 > Task :capacitor-android:processDebugJavaRes NO-SOURCE
 > Task :capacitor-cordova-android-plugins:processDebugJavaRes NO-SOURCE
+> Task :app:compressDebugAssets
 > Task :app:mergeDebugJniLibFolders
 > Task :capacitor-android:mergeDebugJniLibFolders
 > Task :capacitor-android:mergeDebugNativeLibs NO-SOURCE
-> Task :app:checkDebugDuplicateClasses
 > Task :capacitor-android:copyDebugJniLibsProjectOnly
+> Task :app:checkDebugDuplicateClasses
+> Task :capacitor-cordova-android-plugins:mergeDebugJniLibFolders
 > Task :app:mergeDebugJavaResource
 > Task :app:mergeDebugGlobalSynthetics
-> Task :capacitor-cordova-android-plugins:mergeDebugJniLibFolders
 > Task :capacitor-cordova-android-plugins:mergeDebugNativeLibs NO-SOURCE
 > Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectOnly
 > Task :app:mergeProjectDexDebug
 > Task :app:mergeDebugNativeLibs NO-SOURCE
-> Task :app:mergeLibDexDebug
 > Task :app:stripDebugDebugSymbols NO-SOURCE
+> Task :app:mergeLibDexDebug
 > Task :app:validateSigningDebug
 > Task :app:writeDebugAppMetadata
 > Task :app:writeDebugSigningConfigVersions
@@ -198,25 +198,25 @@ Note: Recompile with -Xlint:deprecation for details.
 > Task :capacitor-android:mergeDebugConsumerProguardFiles
 > Task :capacitor-android:prepareDebugArtProfile
 > Task :capacitor-android:prepareLintJarForPublish
-> Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-android:mergeDebugJavaResource
-> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
-> Task :capacitor-cordova-android-plugins:extractDebugAnnotations
+> Task :capacitor-cordova-android-plugins:stripDebugDebugSymbols NO-SOURCE
 > Task :capacitor-android:syncDebugLibJars
 > Task :capacitor-android:bundleDebugAar
 > Task :capacitor-android:assembleDebug
+> Task :capacitor-cordova-android-plugins:copyDebugJniLibsProjectAndLocalJars
+> Task :capacitor-cordova-android-plugins:extractDebugAnnotations
 > Task :capacitor-cordova-android-plugins:extractDeepLinksForAarDebug
-> Task :app:packageDebug
-> Task :app:createDebugApkListingFileRedirect
-> Task :app:assembleDebug
 > Task :capacitor-cordova-android-plugins:mergeDebugGeneratedProguardFiles
 > Task :capacitor-cordova-android-plugins:mergeDebugConsumerProguardFiles
 > Task :capacitor-cordova-android-plugins:prepareDebugArtProfile
 > Task :capacitor-cordova-android-plugins:prepareLintJarForPublish
+> Task :app:packageDebug
+> Task :app:createDebugApkListingFileRedirect
+> Task :app:assembleDebug
 > Task :capacitor-cordova-android-plugins:mergeDebugJavaResource
 > Task :capacitor-cordova-android-plugins:syncDebugLibJars
 > Task :capacitor-cordova-android-plugins:bundleDebugAar
 > Task :capacitor-cordova-android-plugins:assembleDebug
 
-BUILD SUCCESSFUL in 1m 17s
+BUILD SUCCESSFUL in 1m 16s
 82 actionable tasks: 82 executed
