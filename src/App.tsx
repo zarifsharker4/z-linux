@@ -52,12 +52,13 @@ export default function App() {
     });
     machineRef.current = machine;
     const mem = settings.memoryMb;
+    const image = settings.image;
     readState().then((state) => {
       if (state) {
         update('booting', 'restoring saved Linux state');
-        machine.boot(mem, screenRef.current, state);
+        machine.boot(mem, screenRef.current, state, image);
       } else {
-        machine.boot(mem, screenRef.current);
+        machine.boot(mem, screenRef.current, undefined, image);
       }
     });
     return () => {
@@ -175,9 +176,18 @@ export default function App() {
         <div className="screen-host" ref={screenRef} style={{ display: view === 'screen' ? 'flex' : 'none' }} />
 
         {view === 'home' && (
-          <Home status={status} device={device} recommended={recommended} onOpen={setView} onNewFile={onCreate} machine={machine} />
+          <Home
+            status={status}
+            device={device}
+            recommended={recommended}
+            onOpen={setView}
+            onNewFile={onCreate}
+            machine={machine}
+          />
         )}
-        {view === 'files' && <Files onOpen={openFile} onSendToLinux={sendToLinux} machineReady={status === 'ready'} />}
+        {view === 'files' && (
+          <Files onOpen={openFile} onSendToLinux={sendToLinux} machineReady={status === 'ready'} />
+        )}
         {view === 'editor' && <Editor file={editing} onSaved={(f) => setEditing(f)} />}
         {view === 'video' && <Video onSendToLinux={sendToLinux} />}
         {view === 'model' && (
@@ -200,9 +210,9 @@ export default function App() {
               Z<span>Linux</span>
             </div>
             <div className="hint">
-              Loading a real Linux kernel (x86, emulated by v86).
+              Loading a real Linux machine (x86, emulated by v86 in WebAssembly).
               <br />
-              First start takes a few seconds.
+              Alpine Linux takes about 30 seconds on a phone. The first start is the slowest.
             </div>
             <div className="bar">
               <i />
