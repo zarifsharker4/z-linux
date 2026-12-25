@@ -1,0 +1,33 @@
+/* Phone width fix: on a 360px phone the terminal used to push the page sideways.
+   These rules keep every panel inside the viewport and let the terminal fit its box. */
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+.main {
+  min-width: 0;
+}
+
+.term-wrap,
+.term-host {
+  min-width: 0;
+  width: 100%;
+  max-width: 100vw;
+  overflow: hidden;
+}
+
+.term-host .xterm {
+  max-width: 100%;
+}
+
+.xterm-viewport {
+  overflow-x: hidden !important;
+}

@@ -1,4 +1,4 @@
-// Fetches the open-source machine assets (Linux image, BIOS, v86 wasm) into public/.
+// Fetches the open-source machine assets (Linux images, BIOS, v86 wasm) into public/.
 // They are not in git: binaries stay out of the repository.
 const fs = require('fs');
 const path = require('path');
@@ -7,16 +7,24 @@ const https = require('https');
 const root = path.join(__dirname, '..');
 const files = [
   {
+    url: 'https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/x86/alpine-virt-3.20.0-x86.iso',
+    dest: 'public/os/alpine-virt.iso',
+    note: 'Alpine Linux 3.20 i686 live ISO (real apk package manager)',
+  },
+  {
     url: 'https://cdn.jsdelivr.net/gh/copy/images@master/linux.iso',
     dest: 'public/os/linux.iso',
+    note: 'Buildroot Linux 2.6.34 ISO (open source, from the copy/images project)',
   },
   {
     url: 'https://cdn.jsdelivr.net/gh/copy/v86@master/bios/seabios.bin',
     dest: 'public/v86/seabios.bin',
+    note: 'SeaBIOS',
   },
   {
     url: 'https://cdn.jsdelivr.net/gh/copy/v86@master/bios/vgabios.bin',
     dest: 'public/v86/vgabios.bin',
+    note: 'VGA BIOS',
   },
 ];
 
