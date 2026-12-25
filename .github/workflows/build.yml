@@ -54,27 +54,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Wait for the artifact service
+        run: sleep 25
       - id: deployment
         uses: actions/deploy-pages@v4
-
-  release:
-    name: Publish web release
-    runs-on: ubuntu-latest
-    needs: [web]
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
-    steps:
-      - uses: actions/download-artifact@v4
         with:
-          name: web-zip
-      - name: Make tag
-        id: tag
-        run: echo "name=web-$(date -u +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
-      - name: Create the release with the web build
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.tag.outputs.name }}
-        run: |
-          gh release create "$TAG" --repo "${{ github.repository }}" \
-            --title "Z Linux $TAG" \
-            --notes "Z Linux web app. Download z-linux-web.zip, or open the live site. The OpenCode cloud needs a GitHub sign-in inside the app." \
-            z-linux-web.zip
+          error_count: 30
+          reporting_interval: 5000
