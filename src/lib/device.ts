@@ -63,7 +63,6 @@ export async function detectDevice(): Promise<DeviceInfo> {
 /** Pick the largest local model that fits the device. */
 export function pickModel(d: DeviceInfo): ModelChoice | null {
   if (!d.webgpu) return null;
-  // Browsers cap the RAM hint at 8 GB, so a phone is never given a big model.
   const ram = Math.min(d.memoryGb ?? 4, 8);
   const quota = d.storageQuotaGb ?? 1;
   if (d.mobile) return LOCAL_MODELS[0];
@@ -92,6 +91,8 @@ export type Settings = {
   localModel: string;
   memoryMb: number;
   keepAwake: boolean;
+  /** Which real Linux image v86 boots. */
+  image: 'alpine' | 'buildroot';
 };
 
 export function loadSettings(): Settings {
@@ -99,8 +100,9 @@ export function loadSettings(): Settings {
     remote: DEFAULT_REMOTE,
     autoModel: true,
     localModel: LOCAL_MODELS[0].id,
-    memoryMb: 64,
+    memoryMb: 128,
     keepAwake: true,
+    image: 'alpine',
   };
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);

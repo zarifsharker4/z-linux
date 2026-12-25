@@ -9,7 +9,43 @@ export type MachineEvents = {
 
 const asset = (p: string) => new URL(p, document.baseURI).href;
 
-/** Real x86 Linux (Buildroot kernel + busybox userland) emulated by v86 in WebAssembly. */
+/** A real x86 operating system image that v86 can boot from a CD-ROM. */
+export type ImageId = 'alpine' | 'buildroot';
+
+export type ImageInfo = {
+  id: ImageId;
+  name: string;
+  iso: string;
+  memoryMb: number;
+  /** Give the guest a network card and a relay, so it can reach the internet. */
+  network: boolean;
+};
+
+export const IMAGES: Record<ImageId, ImageInfo> = {
+  alpine: {
+    id: 'alpine',
+    name: 'Alpine Linux 3.20 (x86, apk package manager)',
+    iso: 'os/alpine-virt.iso',
+    memoryMb: 128,
+    network: true,
+  },
+  buildroot: {
+    id: 'buildroot',
+    name: 'Buildroot Linux 2.6.34 (x86, busybox only)',
+    iso: 'os/linux.iso',
+    memoryMb: 64,
+    network: false,
+  },
+};
+
+/**
+ * v86 network relay. A wisp server carries the guest's TCP over one WebSocket.
+ * The public wisp relay below is reachable, but DHCP from the guest did not complete in our
+ * tests, so a working guest network needs a relay of your own. See README.
+ */
+export const NETWORK_RELAY = 'wisps://wisp.mercurywork.shop/';
+
+/** Real x86 Linux emulated by v86 in WebAssembly. */
 export class Machine {
   emulator: V86 | null = null;
   status: VmStatus = 'idle';
@@ -18,6 +54,7 @@ export class Machine {
   private decoder = new TextDecoder();
   private seen = '';
   private loggedIn = false;
+  private screenEl: HTMLElement | null = null;
   private restored = false;
   private prompted = false;
 
@@ -38,21 +75,28 @@ export class Machine {
     }, 30);
   }
 
-  boot(memoryMb: number, screenEl: HTMLElement | null, initialState?: ArrayBuffer) {
+  boot(memoryMb: number, screenEl: HTMLElement | null, initialState?: ArrayBuffer, imageId: ImageId = 'alpine') {
     if (this.emulator) return this.emulator;
-    this.setStatus('booting', 'loading BIOS and disk image');
+    this.screenEl = screenEl;
+    const image = IMAGES[imageId] ?? IMAGES.alpine;
+    this.setStatus('booting', 'loading ' + image.name);
 
     const config: Record<string, unknown> = {
       wasm_path: asset('v86/v86.wasm'),
       bios: { url: asset('v86/seabios.bin') },
       vga_bios: { url: asset('v86/vgabios.bin') },
-      cdrom: { url: asset('os/linux.iso') },
-      memory_size: memoryMb * 1024 * 1024,
+      cdrom: { url: asset(image.iso) },
+      memory_size: Math.max(memoryMb, image.memoryMb) * 1024 * 1024,
       vga_memory_size: 4 * 1024 * 1024,
       autostart: false,
       disable_speaker: true,
       boot_order: 0x123,
     };
+    if (image.network) {
+      // Alpine's virt kernel has virtio drivers, so v86's virtio-net gives the guest eth0.
+      config.net_device = { type: 'virtio' };
+      config.network_relay_url = NETWORK_RELAY;
+    }
     if (screenEl) config.screen_container = screenEl;
     if (initialState) {
       config.initial_state = { buffer: initialState };
@@ -62,6 +106,7 @@ export class Machine {
 
     const emulator = new V86(config as never);
     this.emulator = emulator;
+    (window as unknown as { __vm?: unknown }).__vm = emulator;
 
     emulator.add_listener('emulator-ready', () => {
       this.setStatus('booting', 'kernel starting');
@@ -84,7 +129,8 @@ export class Machine {
     });
 
     emulator.add_listener('serial0-output-byte', (byte: number) => {
-      this.events.output(new Uint8Array([byte]));
+      const buf = new Uint8Array([byte]);
+      this.events.output(buf);
       this.seen += String.fromCharCode(byte);
       if (this.seen.length > 8000) this.seen = this.seen.slice(-8000);
       if (!this.loggedIn && /login:/.test(this.seen)) {
@@ -93,11 +139,11 @@ export class Machine {
         this.queue.push(new TextEncoder().encode('root\n'));
         this.drain();
       }
-      const atPrompt = /(\/root%|~ #|# )\s*$/.test(this.seen.slice(-40));
-      if (atPrompt && this.loggedIn) {
+      if (this.restored && !this.prompted && /(\/root%|~ #|:~#)\s*$/.test(this.seen.slice(-40))) {
         this.prompted = true;
         this.setStatus('ready');
       }
+      if (this.loggedIn && !this.restored && /(\/root%|~ #|:~#)\s*$/.test(this.seen.slice(-40))) this.setStatus('ready');
     });
 
     return emulator;
@@ -117,7 +163,7 @@ export class Machine {
 
   /**
    * Copy a file into the guest filesystem with uuencode/uudecode.
-   * Busybox has uudecode, and the payload goes in through the serial console.
+   * busybox and Alpine both ship uudecode.
    */
   async writeFile(path: string, data: Uint8Array) {
     const encoded = uuencode(data, path.split('/').pop() || 'upload.bin');
@@ -155,7 +201,7 @@ export class Machine {
 
 const UU_ALPHABET = '`!"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_';
 
-/** Minimal uuencode (unix format) that busybox uudecode can read. */
+/** Minimal uuencode (unix format), which uudecode can read. */
 export function uuencode(data: Uint8Array, name: string): string {
   const lines: string[] = [`begin 644 ${name}`];
   for (let i = 0; i < data.length; i += 45) {
@@ -176,4 +222,8 @@ export function uuencode(data: Uint8Array, name: string): string {
   }
   lines.push('`', 'end');
   return lines.join('\n');
+}
+
+export function bytesToText(bytes: Uint8Array): string {
+  return new TextDecoder().decode(bytes);
 }
