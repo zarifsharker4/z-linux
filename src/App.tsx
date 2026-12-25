@@ -8,13 +8,13 @@ import { Editor } from './apps/Editor';
 import { Video } from './apps/Video';
 import { ModelApp } from './apps/Model';
 import { SettingsApp } from './apps/Settings';
-import { Remote } from './apps/Remote';
+import { CloudGate } from './apps/Cloud';
 import type { Settings } from './lib/device';
 import { loadSettings, saveSettings, detectDevice, pickModel, type DeviceInfo } from './lib/device';
 import { saveFile, type ZFile } from './lib/store';
 import { readState, writeState, clearState } from './lib/state';
 
-export type View = 'home' | 'term' | 'screen' | 'files' | 'editor' | 'video' | 'opencode' | 'model' | 'settings';
+export type View = 'home' | 'term' | 'screen' | 'files' | 'editor' | 'video' | 'model' | 'settings';
 
 const TABS: { id: View; label: string; icon: string }[] = [
   { id: 'home', label: 'Home', icon: '▦' },
@@ -22,7 +22,6 @@ const TABS: { id: View; label: string; icon: string }[] = [
   { id: 'screen', label: 'Screen', icon: '▭' },
   { id: 'files', label: 'Files', icon: '▤' },
   { id: 'video', label: 'Video', icon: '▶' },
-  { id: 'opencode', label: 'OpenCode', icon: '⌘' },
   { id: 'model', label: 'Model', icon: '◈' },
 ];
 
@@ -151,111 +150,113 @@ export default function App() {
   const booting = status === 'idle' || status === 'booting' || status === 'downloading';
 
   return (
-    <div className="app">
-      <header className="topbar">
-        <div className="logo">
-          Z<span>Linux</span>
-        </div>
-        <span className={`status-dot ${status === 'ready' ? 'ready' : status === 'error' ? 'error' : ''}`} />
-        <div className="status-text">
-          {status === 'ready' ? 'Linux is running' : status === 'error' ? 'Start failed: ' + detail : 'Starting Linux… ' + detail}
-        </div>
-        <div className="spacer" />
-        <button className="ghost" onClick={() => setView('settings')} aria-label="Settings">
-          ⚙
-        </button>
-        <button
-          className="ghost"
-          aria-label="Full screen"
-          onClick={() => {
-            if (document.fullscreenElement) document.exitFullscreen();
-            else document.documentElement.requestFullscreen?.().catch(() => {});
+    <>
+      <CloudGate onDevice={() => setView('term')} />
+      <div className="app">
+        <header className="topbar">
+          <div className="logo">
+            Z<span>Linux</span>
+          </div>
+          <span className={`status-dot ${status === 'ready' ? 'ready' : status === 'error' ? 'error' : ''}`} />
+          <div className="status-text">
+            {status === 'ready' ? 'Linux is running' : status === 'error' ? 'Start failed: ' + detail : 'Starting Linux… ' + detail}
+          </div>
+          <div className="spacer" />
+          <button className="ghost" onClick={() => setView('settings')} aria-label="Settings">
+            ⚙
+          </button>
+          <button
+            className="ghost"
+            aria-label="Full screen"
+            onClick={() => {
+              if (document.fullscreenElement) document.exitFullscreen();
+              else document.documentElement.requestFullscreen?.().catch(() => {});
+            }}
+          >
+            ⛶
+          </button>
+        </header>
+
+        <main className="main">
+          <div style={{ display: view === 'term' ? 'flex' : 'none', flex: 1, minHeight: 0 }}>
+            {machine && <TerminalView machine={machine} />}
+          </div>
+
+          <div className="screen-host" ref={screenRef} style={{ display: view === 'screen' ? 'flex' : 'none' }} />
+
+          {view === 'home' && (
+            <Home
+              status={status}
+              device={device}
+              recommended={recommended}
+              onOpen={setView}
+              onNewFile={onCreate}
+              machine={machine}
+            />
+          )}
+          {view === 'files' && (
+            <Files onOpen={openFile} onSendToLinux={sendToLinux} machineReady={status === 'ready'} />
+          )}
+          {view === 'editor' && <Editor file={editing} onSaved={(f) => setEditing(f)} />}
+          {view === 'video' && <Video onSendToLinux={sendToLinux} />}
+          {view === 'model' && (
+            <ModelApp device={device} recommended={recommended} settings={settings} onSettings={setSettings} />
+          )}
+          {view === 'settings' && (
+            <SettingsApp
+              settings={settings}
+              onSettings={setSettings}
+              device={device}
+              machine={machine}
+              onSaveState={saveNow}
+              onResetLinux={resetLinux}
+            />
+          )}
+
+          {booting && view === 'term' && (
+            <div className="boot-cover">
+              <div className="logo" style={{ fontSize: 28 }}>
+                Z<span>Linux</span>
+              </div>
+              <div className="hint">
+                Loading a real Linux machine (x86, emulated by v86 in WebAssembly).
+                <br />
+                Alpine Linux takes about 30 seconds on a phone. The first start is the slowest.
+              </div>
+              <div className="bar">
+                <i />
+              </div>
+              <div className="hint mono">{detail || 'starting machine'}</div>
+            </div>
+          )}
+        </main>
+
+        <nav
+          className="tabbar"
+          aria-label="Apps"
+          onKeyDown={(e) => {
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            const i = TABS.findIndex((t) => t.id === view);
+            const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+            e.preventDefault();
+            setView(next.id);
           }}
         >
-          ⛶
-        </button>
-      </header>
-
-      <main className="main">
-        <div style={{ display: view === 'term' ? 'flex' : 'none', flex: 1, minHeight: 0 }}>
-          {machine && <TerminalView machine={machine} />}
-        </div>
-
-        <div className="screen-host" ref={screenRef} style={{ display: view === 'screen' ? 'flex' : 'none' }} />
-
-        {view === 'home' && (
-          <Home
-            status={status}
-            device={device}
-            recommended={recommended}
-            onOpen={setView}
-            onNewFile={onCreate}
-            machine={machine}
-          />
-        )}
-        {view === 'files' && (
-          <Files onOpen={openFile} onSendToLinux={sendToLinux} machineReady={status === 'ready'} />
-        )}
-        {view === 'editor' && <Editor file={editing} onSaved={(f) => setEditing(f)} />}
-        {view === 'video' && <Video onSendToLinux={sendToLinux} />}
-        {view === 'opencode' && <Remote onFallback={() => setView('term')} />}
-        {view === 'model' && (
-          <ModelApp device={device} recommended={recommended} settings={settings} onSettings={setSettings} />
-        )}
-        {view === 'settings' && (
-          <SettingsApp
-            settings={settings}
-            onSettings={setSettings}
-            device={device}
-            machine={machine}
-            onSaveState={saveNow}
-            onResetLinux={resetLinux}
-          />
-        )}
-
-        {booting && view === 'term' && (
-          <div className="boot-cover">
-            <div className="logo" style={{ fontSize: 28 }}>
-              Z<span>Linux</span>
-            </div>
-            <div className="hint">
-              Loading a real Linux machine (x86, emulated by v86 in WebAssembly).
-              <br />
-              Alpine Linux takes about 30 seconds on a phone. The first start is the slowest.
-            </div>
-            <div className="bar">
-              <i />
-            </div>
-            <div className="hint mono">{detail || 'starting machine'}</div>
-          </div>
-        )}
-      </main>
-
-      <nav
-        className="tabbar"
-        aria-label="Apps"
-        onKeyDown={(e) => {
-          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-          const i = TABS.findIndex((t) => t.id === view);
-          const next = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
-          e.preventDefault();
-          setView(next.id);
-        }}
-      >
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            className={view === t.id || (t.id === 'files' && view === 'editor') ? 'active' : ''}
-            onClick={() => setView(t.id)}
-            aria-current={view === t.id}
-          >
-            <span className="ico" aria-hidden>
-              {t.icon}
-            </span>
-            {t.label}
-          </button>
-        ))}
-      </nav>
-    </div>
+          {TABS.map((t) => (
+            <button
+              key={t.id}
+              className={view === t.id || (t.id === 'files' && view === 'editor') ? 'active' : ''}
+              onClick={() => setView(t.id)}
+              aria-current={view === t.id}
+            >
+              <span className="ico" aria-hidden>
+                {t.icon}
+              </span>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+      </div>
+    </>
   );
 }
