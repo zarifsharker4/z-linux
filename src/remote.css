@@ -76,3 +76,23 @@
     grid-template-columns: repeat(7, 150px);
   }
 }
+
+/* Small screens: seven tabs must fit, so they share the width. */
+@media (max-width: 899px) {
+  .tabbar {
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .tabbar button {
+    font-size: 9px;
+    padding: 6px 2px;
+    min-height: 46px;
+  }
+  .tabbar .ico {
+    font-size: 14px;
+  }
+}
+
+/* When the user zooms in, the desktop screen scrolls inside the window. */
+.remote-screen.zoomed {
+  overflow: auto;
+}

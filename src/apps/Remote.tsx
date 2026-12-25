@@ -53,14 +53,17 @@ export function Remote({ onClose }: { onClose?: () => void }) {
   const [slow, setSlow] = useState(false);
   const [nonce, setNonce] = useState(0);
   const wrap = useRef<HTMLDivElement>(null);
-  const [scale, setScale] = useState(0.5);
+  const [fit, setFit] = useState(0.3);
+  const [zoom, setZoom] = useState(0);
+  const [fitMode, setFitMode] = useState(true);
+  const scale = fitMode ? fit : zoom || 1;
 
   useEffect(() => {
     const el = wrap.current;
     if (!el) return;
-    const fit = () => setScale(Math.min(1, el.clientWidth / DESKTOP_W));
-    fit();
-    const ro = new ResizeObserver(fit);
+    const measure = () => setFit(Math.min(1, el.clientWidth / DESKTOP_W));
+    measure();
+    const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, [url]);
@@ -130,11 +133,11 @@ export function Remote({ onClose }: { onClose?: () => void }) {
         <div className="card">
           <h3 style={{ marginTop: 0 }}>How to connect from a phone</h3>
           <ol className="hint" style={{ paddingLeft: 18 }}>
-            <li>Open the z-linux repo on GitHub on a computer and press Code, then Codespaces, then Create.</li>
+            <li>On a computer, open the z-linux repo on GitHub and press Code, then Codespaces, then Create.</li>
             <li>Wait for the Codespace to install OpenCode 2.6.7 and start the server on port 4096.</li>
             <li>In the Ports tab, set the 4096 port visibility to Public.</li>
             <li>In the Codespace terminal run: opencode pair</li>
-            <li>Copy the printed https link and paste it above.</li>
+            <li>Copy the printed link that starts with https and paste it above.</li>
           </ol>
           <p className="hint">
             The first pairing link signs you in and expires in 5 minutes. After that the saved address opens straight in.
@@ -155,6 +158,33 @@ export function Remote({ onClose }: { onClose?: () => void }) {
         </span>
         <span className="remote-addr mono">{url.replace(/^https?:\/\//, '').slice(0, 60)}</span>
         <div className="spacer" />
+        <button
+          className="ghost"
+          title="Zoom out"
+          onClick={() => {
+            setZoom((z) => Math.max(fit, (fitMode ? fit : z) - 0.15));
+            setFitMode(false);
+          }}
+        >
+          −
+        </button>
+        <button
+          className="ghost"
+          title="Fit width"
+          onClick={() => setFitMode(true)}
+        >
+          {Math.round(scale * 100)}%
+        </button>
+        <button
+          className="ghost"
+          title="Zoom in"
+          onClick={() => {
+            setZoom((z) => Math.min(1.6, (fitMode ? fit : z) + 0.15));
+            setFitMode(false);
+          }}
+        >
+          +
+        </button>
         <button className="ghost" onClick={() => setNonce((n) => n + 1)} title="Reload">
           ⟳
         </button>
@@ -168,7 +198,7 @@ export function Remote({ onClose }: { onClose?: () => void }) {
         )}
       </div>
 
-      <div className="remote-screen" ref={wrap}>
+      <div className={'remote-screen' + (scale > fit + 0.01 ? ' zoomed' : '')} ref={wrap}>
         <iframe
           key={nonce}
           title="OpenCode Web UI"
