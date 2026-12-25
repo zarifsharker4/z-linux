@@ -104,7 +104,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 64px;
+  top: 50px;
   z-index: 40;
   display: flex;
   align-items: center;
@@ -112,8 +112,8 @@
   padding: 8px 12px;
   font-size: 12px;
   background: #101820;
-  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
 }
 
 .gate-bar button {
@@ -157,6 +157,7 @@
 
 @media (min-width: 900px) {
   .gate-bar {
-    bottom: 0;
+    top: 56px;
+    font-size: 13px;
   }
 }
