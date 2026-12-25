@@ -36,11 +36,9 @@ jobs:
           path: dist
 
   pages:
-    name: Deploy to GitHub Pages
+    name: Deploy live site
     runs-on: ubuntu-latest
     needs: web
-    # GitHub Pages must be enabled once by the owner (Settings -> Pages -> GitHub Actions).
-    continue-on-error: true
     permissions:
       pages: write
       id-token: write
@@ -52,10 +50,6 @@ jobs:
         with:
           name: z-linux-dist
           path: dist
-      - name: Try to create the Pages site
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/pages" -f build_type=workflow --silent || true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -67,27 +61,24 @@ jobs:
     name: Build Android APK
     runs-on: ubuntu-latest
     needs: web
+    # The APK is a bonus: if it fails, the web deploy and the web release still run.
+    continue-on-error: true
     env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       LOG: /tmp/apk.log
     steps:
       - uses: actions/checkout@v4
-      - name: Start log
+      - name: Prepare log and tools
         run: |
-          echo "== node: $(node -v 2>&1)" > $LOG
-          echo "== java: $(java -version 2>&1 | head -1)" >> $LOG
+          echo "== java: $(java -version 2>&1 | head -1)" > $LOG
           echo "== sdk: $ANDROID_HOME" >> $LOG
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
+          ls $ANDROID_HOME >> $LOG 2>&1 || true
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
-      - name: Android SDK packages
-        run: |
-          yes | sdkmanager --licenses >> $LOG 2>&1 || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" >> $LOG 2>&1
       - name: Install web dependencies
         run: npm install --no-audit --no-fund >> $LOG 2>&1
       - name: Build web app
@@ -104,7 +95,7 @@ jobs:
       - name: Save the build log in the repo
         if: always()
         run: |
-          tail -c 60000 $LOG > apk-build.log || true
+          tail -c 40000 $LOG > apk-build.log || true
           git config user.name "z-linux ci"
           git config user.email "ci@z-linux.local"
           git add -f apk-build.log
@@ -131,17 +122,18 @@ jobs:
         with:
           name: z-linux-web
       - uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: z-linux-apk
       - name: Make tag
         id: tag
         run: echo "name=build-$(date -u +%Y%m%d-%H%M%S)" >> "$GITHUB_OUTPUT"
-      - name: Create release with web build and APK
+      - name: Create release with the web build (and the APK when it exists)
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.name }}
         run: |
-          gh release create "${{ steps.tag.outputs.name }}" \
-            --repo "${{ github.repository }}" \
-            --title "Z Linux ${{ steps.tag.outputs.name }}" \
-            --notes "Automatic build: z-linux.apk for Android, z-linux-web.zip for any browser." \
-            z-linux-web.zip z-linux.apk
+          NOTES="Z Linux automatic build. Download z-linux-web.zip, or open the live site."
+          FILES="z-linux-web.zip"
+          if [ -f z-linux.apk ]; then FILES="$FILES z-linux.apk"; NOTES="$NOTES z-linux.apk is the Android APK."; fi
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "Z Linux $TAG" --notes "$NOTES" $FILES
