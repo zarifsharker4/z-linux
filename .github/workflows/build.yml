@@ -39,7 +39,7 @@ jobs:
     name: Deploy to GitHub Pages
     runs-on: ubuntu-latest
     needs: web
-    # GitHub Pages must be enabled once by the repo owner (Settings -> Pages -> GitHub Actions).
+    # GitHub Pages must be enabled once by the owner (Settings -> Pages -> GitHub Actions).
     continue-on-error: true
     permissions:
       pages: write
@@ -67,8 +67,15 @@ jobs:
     name: Build Android APK
     runs-on: ubuntu-latest
     needs: web
+    env:
+      LOG: /tmp/apk.log
     steps:
       - uses: actions/checkout@v4
+      - name: Start log
+        run: |
+          echo "== node: $(node -v 2>&1)" > $LOG
+          echo "== java: $(java -version 2>&1 | head -1)" >> $LOG
+          echo "== sdk: $ANDROID_HOME" >> $LOG
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -79,25 +86,25 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" > /dev/null
+          yes | sdkmanager --licenses >> $LOG 2>&1 || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools" >> $LOG 2>&1
       - name: Install web dependencies
-        run: npm install --no-audit --no-fund
+        run: npm install --no-audit --no-fund >> $LOG 2>&1
       - name: Build web app
-        run: npm run build
+        run: npm run build >> $LOG 2>&1
       - name: Create Android project and sync
         run: |
-          npx cap add android 2>&1 | tee /tmp/apk.log
-          npx cap sync android 2>&1 | tee -a /tmp/apk.log
+          npx cap add android >> $LOG 2>&1
+          npx cap sync android >> $LOG 2>&1
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee -a /tmp/apk.log
+          ./gradlew assembleDebug --no-daemon --stacktrace >> $LOG 2>&1
       - name: Save the build log in the repo
         if: always()
         run: |
-          cp /tmp/apk.log apk-build.log || true
+          tail -c 60000 $LOG > apk-build.log || true
           git config user.name "z-linux ci"
           git config user.email "ci@z-linux.local"
           git add -f apk-build.log
